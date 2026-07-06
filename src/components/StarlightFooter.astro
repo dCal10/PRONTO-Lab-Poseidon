@@ -1,0 +1,28 @@
+---
+import Pagination from 'virtual:starlight/components/Pagination';
+---
+
+<footer class="sl-flex">
+  <Pagination />
+  <p class="project-footer">
+    <strong>Poseidon</strong> / PRONTOLab. Compiler-augmented numerical optimization for scientific code.
+  </p>
+</footer>
+
+<style>
+  @layer starlight.core {
+    footer {
+      border-top: 1px solid var(--sl-color-gray-6);
+      flex-direction: column;
+      gap: 1.25rem;
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+    }
+
+    .project-footer {
+      color: var(--sl-color-gray-4);
+      font-size: var(--sl-text-sm);
+      margin: 0;
+    }
+  }
+</style>

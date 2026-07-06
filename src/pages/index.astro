@@ -1,0 +1,79 @@
+---
+import Pipeline from '../components/Pipeline.astro';
+import '../styles/home.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Poseidon profiles floating-point programs, explores rewrites and precision choices, and emits optimized binaries for scientific applications."
+    />
+    <title>Poseidon | PRONTOLab</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Poseidon</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/tutorial/">Tutorial</a>
+        <a href="/install/">Install</a>
+        <a href="/papers-talks/">Papers & Talks</a>
+        <a href="/raptor/">RAPTOR</a>
+        <a href="https://github.com/PRONTOLab/Poseidon">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">PRONTOLab research tool</p>
+        <h1>Poseidon</h1>
+        <p class="subtitle">Automated rewriting of numerical code through compiler augmentation.</p>
+        <p class="summary">
+          Poseidon profiles floating-point programs, explores rewrites and precision choices,
+          and emits optimized binaries that improve numerical accuracy/performance tradeoffs.
+        </p>
+        <div class="actions" aria-label="Primary actions">
+          <a class="button primary" href="/tutorial/">Get Started</a>
+          <a class="button" href="/install/">Install</a>
+          <a class="button" href="/docs/">Documentation</a>
+          <a class="button quiet" href="https://github.com/PRONTOLab/Poseidon">GitHub</a>
+        </div>
+      </section>
+
+      <section class="pipeline-section" aria-labelledby="pipeline-title">
+        <div>
+          <p class="section-label">Pipeline</p>
+          <h2 id="pipeline-title">From profiled code to evaluated binaries</h2>
+        </div>
+        <Pipeline />
+      </section>
+
+      <section class="featured" aria-labelledby="featured-title">
+        <p class="section-label">Featured Result</p>
+        <h2 id="featured-title">CGO 2026 artifact reproduction targets</h2>
+        <p>
+          The Poseidon artifact includes reproduction workflows for FPBench cost-model
+          ablations, the Quaternion Differentiator, LULESH, and a 3x3 eigensolver.
+          These targets exercise the system across expression rewriting, precision tuning,
+          cost-budget selection, and hardware-sensitive performance measurement.
+        </p>
+        <div class="result-grid">
+          <a href="/tutorial/#fpbench-cost-model-ablation-study-figure-9">FPBench ablations</a>
+          <a href="/tutorial/#tutorial-1-reproduce-quaternion-differentiator--figure-10-using-docker">Quaternion Differentiator</a>
+          <a href="/tutorial/#lulesh-figure-13">LULESH</a>
+          <a href="/tutorial/#3x3-eigensolver-table-i">3x3 eigensolver</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>Poseidon</strong> / PRONTOLab. Compiler-augmented numerical optimization for scientific code.
+    </footer>
+  </body>
+</html>

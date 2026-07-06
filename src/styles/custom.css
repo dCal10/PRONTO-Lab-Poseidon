@@ -1,0 +1,123 @@
+:root {
+  --sl-color-accent-low: #d7e7f1;
+  --sl-color-accent: #1f5a80;
+  --sl-color-accent-high: #12364f;
+  --sl-color-white: #f9fbfc;
+  --sl-color-gray-1: #eef4f7;
+  --sl-color-gray-2: #d2dde5;
+  --sl-color-gray-3: #4f6473;
+  --sl-color-gray-4: #3f5260;
+  --sl-color-gray-5: #2d3c46;
+  --sl-color-gray-6: #1b2831;
+  --sl-color-black: #11181d;
+  --sl-font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --sl-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme='light'] {
+  --sl-color-bg: #fbfcfd;
+  --sl-color-bg-nav: #fbfcfdee;
+  --sl-color-bg-sidebar: #f7fafc;
+  --sl-color-text: #18242c;
+  --sl-color-text-accent: #12364f;
+}
+
+:root[data-theme='light'] .sl-markdown-content {
+  color: #24333d;
+}
+
+:root[data-theme='light'] .sl-markdown-content p,
+:root[data-theme='light'] .sl-markdown-content li,
+:root[data-theme='light'] .sl-markdown-content td {
+  color: #2c3e4a;
+}
+
+:root[data-theme='light'] .sl-markdown-content blockquote {
+  color: #334653;
+}
+
+:root[data-theme='light'] .sidebar-content .group-label,
+:root[data-theme='light'] .right-sidebar-panel h2,
+:root[data-theme='light'] #starlight__on-this-page {
+  color: #1c2b35;
+}
+
+:root[data-theme='light'] .sidebar-content a,
+:root[data-theme='light'] .right-sidebar-panel a,
+:root[data-theme='light'] .pagination-links a {
+  color: #334653;
+}
+
+:root[data-theme='light'] .sidebar-content a:hover,
+:root[data-theme='light'] .right-sidebar-panel a:hover,
+:root[data-theme='light'] .pagination-links a:hover {
+  color: #12364f;
+}
+
+:root[data-theme='light'] .sidebar-content a[aria-current='page'] {
+  color: #12364f;
+  font-weight: 650;
+}
+
+:root[data-theme='light'] .sl-markdown-content :not(pre) > code {
+  background: #e8f0f5;
+  border: 1px solid #c6d7e2;
+  border-radius: 0.25rem;
+  color: #102f46;
+  font-weight: 620;
+  padding: 0.1rem 0.28rem;
+}
+
+:root[data-theme='light'] .sl-badge {
+  --sl-badge-default-text: #102f46;
+  --sl-badge-default-bg: #d7e7f1;
+  --sl-badge-default-border: #8fb4ca;
+  --sl-badge-note-text: #12364f;
+  --sl-badge-note-bg: #dce9f3;
+  --sl-badge-note-border: #8faec2;
+  --sl-badge-tip-text: #2f3a55;
+  --sl-badge-tip-bg: #e7e9f6;
+  --sl-badge-tip-border: #adb5d8;
+  --sl-badge-success-text: #173d2b;
+  --sl-badge-success-bg: #dcefe5;
+  --sl-badge-success-border: #8bc2a4;
+  --sl-badge-caution-text: #59380f;
+  --sl-badge-caution-bg: #f6ead6;
+  --sl-badge-caution-border: #d3ad71;
+  --sl-badge-danger-text: #5b1d1d;
+  --sl-badge-danger-bg: #f3dddd;
+  --sl-badge-danger-border: #d09494;
+}
+
+:root[data-theme='light'] .pagination-links a {
+  background: #ffffff;
+  border-color: #c8d5de;
+}
+
+:root[data-theme='light'] .pagination-links a span:first-of-type,
+:root[data-theme='light'] .pagination-links .link-title {
+  color: #243744;
+}
+
+:root[data-theme='light'] #starlight__search .pagefind-ui__result-tag {
+  background: #e8f0f5;
+  color: #243744;
+}
+
+:root[data-theme='light'] .resource-buttons span {
+  color: #243744;
+}
+
+.resource-buttons {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin: 1.5rem 0;
+}
+
+.resource-buttons span {
+  border: 1px solid var(--sl-color-gray-2);
+  border-radius: 0.5rem;
+  padding: 0.8rem 0.9rem;
+  background: var(--sl-color-bg);
+}
