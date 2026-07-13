@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
 import starlight from '@astrojs/starlight';
 
 const base = process.env.BASE_PATH || '/';
@@ -6,6 +7,7 @@ const base = process.env.BASE_PATH || '/';
 export default defineConfig({
   site: 'https://prontolab.github.io',
   base,
+  adapter: node({ mode: 'standalone' }),
   integrations: [
     starlight({
       title: 'Poseidon',
@@ -30,6 +32,7 @@ export default defineConfig({
           label: 'Poseidon',
           items: [
             { label: 'Home', link: '/' },
+            { label: 'Poseidon Explorer', link: '/poseidon-explorer/' },
             { label: 'Documentation', link: '/docs/' },
             { label: 'Tutorial', link: '/tutorial/' },
             { label: 'Install', link: '/install/' },

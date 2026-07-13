@@ -6,11 +6,12 @@ Poseidon is a compiler-augmented research system for automated rewriting and opt
 
 ## Overview
 
-This site presents Poseidon as a polished, navigable documentation portal for researchers, artifact evaluators, and developers who want to understand or reproduce the project. The homepage introduces the system and its optimization pipeline, while the documentation pages provide practical workflows for Docker-based reproduction, source builds, benchmark runs, and compiler flag usage.
+This site presents Poseidon as a polished, navigable documentation portal for researchers, artifact evaluators, and developers who want to understand or reproduce the project. The homepage introduces the system and its optimization pipeline, the Poseidon Explorer provides an interactive LLVM IR workspace, and the documentation pages provide practical workflows for Docker-based reproduction, source builds, benchmark runs, and compiler flag usage.
 
 ## Contents
 
 - Homepage introducing Poseidon and PRONTOLab.
+- Poseidon Explorer page for C++ kernels, LLVM IR tabs, compiler controls, and the Poseidon pipeline timeline.
 - Documentation reference for Poseidon concepts, architecture, and compiler flags.
 - Installation guide covering Docker usage and source builds.
 - Tutorial workflows for artifact reproduction targets.
@@ -21,6 +22,7 @@ This site presents Poseidon as a polished, navigable documentation portal for re
 
 - [Astro](https://astro.build/) for the static site framework.
 - [Astro Starlight](https://starlight.astro.build/) for documentation navigation and content structure.
+- [@astrojs/node](https://docs.astro.build/en/guides/on-demand-rendering/) for the Poseidon compile endpoint and server-backed explorer route.
 - Markdown and MDX-style content collections for documentation pages.
 - Custom CSS for the homepage and documentation theme overrides.
 
@@ -89,9 +91,9 @@ The generated static site is written to `dist/`. That directory is intentionally
 
 ## Deployment
 
-The Astro configuration supports GitHub Pages deployments under a repository subpath by reading the `BASE_PATH` environment variable.
+The Astro configuration still supports repository subpath hosting through the `BASE_PATH` environment variable, but the Poseidon Explorer compile endpoint now requires a Node-backed runtime instead of a purely static GitHub Pages deployment.
 
-For this repository name, build with:
+For local or server deployment, build with:
 
 ```bash
 BASE_PATH=/ProntoLab-Poseidon-Webpage/ npm run build

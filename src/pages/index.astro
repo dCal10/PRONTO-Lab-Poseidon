@@ -40,6 +40,7 @@ import '../styles/home.css';
         </p>
         <div class="actions" aria-label="Primary actions">
           <a class="button primary" href="/tutorial/">Get Started</a>
+          <a class="button primary" href="/poseidon-explorer/">Poseidon Explorer</a>
           <a class="button" href="/install/">Install</a>
           <a class="button" href="/docs/">Documentation</a>
           <a class="button quiet" href="https://github.com/PRONTOLab/Poseidon">GitHub</a>
@@ -52,6 +53,22 @@ import '../styles/home.css';
           <h2 id="pipeline-title">From profiled code to evaluated binaries</h2>
         </div>
         <Pipeline />
+      </section>
+
+      <section class="featured explorer-teaser" aria-labelledby="explorer-title">
+        <p class="section-label">Poseidon Explorer</p>
+        <h2 id="explorer-title">Inspect LLVM IR, profiling, and optimization in one workspace</h2>
+        <p>
+          The explorer shows a Monaco C++ editor, Poseidon compiler controls, side-by-side LLVM IR
+          outputs, and a visible Source → Profiling Compile → Profile Run → Optimization Compile →
+          Optimized LLVM IR pipeline.
+        </p>
+        <div class="result-grid">
+          <a href="/poseidon-explorer/">Open Poseidon Explorer</a>
+          <a href="/docs/">Read compiler flags</a>
+          <a href="/tutorial/">See the reproduction flow</a>
+          <a href="/install/">Check worker setup</a>
+        </div>
       </section>
 
       <section class="featured" aria-labelledby="featured-title">

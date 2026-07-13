@@ -1,0 +1,724 @@
+---
+const { samples } = Astro.props;
+
+const initialSample = samples[0];
+---
+
+<section class="explorer-shell" aria-labelledby="poseidon-explorer-title">
+  <header class="explorer-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Godbolt-inspired LLVM workspace</p>
+      <h1 id="poseidon-explorer-title">Poseidon Explorer</h1>
+      <p class="hero-lede">
+        A C++-only editor for Poseidon's two-phase floating-point optimization flow: baseline LLVM IR,
+        profiling build, profile run, and Poseidon optimization.
+      </p>
+      <p class="hero-body">
+        Write numerical kernels, tune compiler and Poseidon flags, and inspect the LLVM IR that emerges
+        after profile-guided optimization. The first release focuses on C++ and keeps the pipeline visible
+        instead of pretending the final answer is instant.
+      </p>
+    </div>
+
+    <div class="hero-meta">
+      <span>LLVM IR first</span>
+      <span>Ephemeral job sandbox</span>
+      <span>C++ only v1</span>
+    </div>
+  </header>
+
+  <div class="explorer-grid">
+    <section class="panel editor-panel">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">Input C/C++</p>
+          <h2>Numerical kernel</h2>
+        </div>
+        <div class="sample-group">
+          <label class="field-label" for="poseidon-sample">Samples</label>
+          <select id="poseidon-sample" class="sample-select">
+            {samples.map((sample) => <option value={sample.id}>{sample.label}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <p id="poseidon-sample-description" class="sample-description">
+        {initialSample.description}
+      </p>
+
+      <div id="poseidon-editor" class="monaco-host" aria-label="C++ editor"></div>
+
+      <div class="editor-footer">
+        <span>{initialSample.language}</span>
+        <span>Monaco editor</span>
+        <span>input.cc per job</span>
+      </div>
+    </section>
+
+    <section class="panel options-panel" aria-labelledby="compiler-options-title">
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">Compiler options</p>
+          <h2 id="compiler-options-title">Poseidon flags</h2>
+        </div>
+        <button id="poseidon-run" class="run-button" type="button">Run pipeline</button>
+      </div>
+
+      <div class="option-grid">
+        <label class="field">
+          <span>Optimization level</span>
+          <select id="poseidon-opt-level">
+            <option value="-O0">-O0</option>
+            <option value="-O1">-O1</option>
+            <option value="-O2">-O2</option>
+            <option value="-O3" selected>-O3</option>
+          </select>
+        </label>
+
+        <label class="field toggle-field">
+          <span>Fast math</span>
+          <input id="poseidon-fast-math" type="checkbox" checked />
+        </label>
+
+        <label class="field toggle-field">
+          <span>march=native</span>
+          <input id="poseidon-march-native" type="checkbox" checked />
+        </label>
+
+        <label class="field toggle-field">
+          <span>Herbie</span>
+          <input id="poseidon-enable-herbie" type="checkbox" checked />
+        </label>
+
+        <label class="field toggle-field">
+          <span>Precision tuning</span>
+          <input id="poseidon-enable-pt" type="checkbox" checked />
+        </label>
+
+        <label class="field toggle-field">
+          <span>Early prune</span>
+          <input id="poseidon-early-prune" type="checkbox" checked />
+        </label>
+
+        <label class="field">
+          <span>Cost budget</span>
+          <input id="poseidon-budget" type="number" min="0" step="1" value="120" />
+        </label>
+
+        <label class="field">
+          <span>Samples</span>
+          <input id="poseidon-num-samples" type="number" min="1" step="1" value="1000" />
+        </label>
+
+        <label class="field">
+          <span>Timeout seconds</span>
+          <input id="poseidon-timeout" type="number" min="1" step="1" value="20" />
+        </label>
+      </div>
+
+      <label class="field field-wide">
+        <span>Profiling stdin</span>
+        <textarea id="poseidon-stdin" rows="3" spellcheck="false">2.5 1.75</textarea>
+      </label>
+
+      <label class="field field-wide">
+        <span>Raw extra flags</span>
+        <textarea
+          id="poseidon-extra-flags"
+          rows="4"
+          spellcheck="false"
+          placeholder="--fpopt-cost-model-path=$HOME/Poseidon/cost-model/cm.csv"
+        ></textarea>
+      </label>
+
+      <div class="job-strip">
+        <div>
+          <span>Backend mode</span>
+          <strong id="poseidon-worker-mode">mock fallback</strong>
+        </div>
+        <div>
+          <span>Container image</span>
+          <strong>sbrantq/poseidon</strong>
+        </div>
+        <div>
+          <span>Language</span>
+          <strong>C++</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel outputs-panel" aria-labelledby="output-tabs-title">
+      <div class="panel-head output-head">
+        <div>
+          <p class="panel-kicker">Outputs</p>
+          <h2 id="output-tabs-title">LLVM IR and logs</h2>
+        </div>
+        <div class="result-summary">
+          <span id="poseidon-job-id">job: local-mock</span>
+          <span id="poseidon-status">ready</span>
+        </div>
+      </div>
+
+      <div class="tab-strip" role="tablist" aria-label="Poseidon output tabs">
+        <button class="tab-button is-active" type="button" data-tab="baseline" aria-selected="true">Baseline LLVM IR</button>
+        <button class="tab-button" type="button" data-tab="profiled" aria-selected="false">Instrumented LLVM IR</button>
+        <button class="tab-button" type="button" data-tab="optimized" aria-selected="false">Poseidon Optimized LLVM IR</button>
+        <button class="tab-button" type="button" data-tab="diff" aria-selected="false">IR Diff</button>
+        <button class="tab-button" type="button" data-tab="logs" aria-selected="false">Run Log</button>
+      </div>
+
+      <div class="output-panels">
+        <article class="output-pane is-active" data-output-pane="baseline">
+          <pre id="poseidon-baseline-ir"></pre>
+        </article>
+        <article class="output-pane" data-output-pane="profiled" hidden>
+          <pre id="poseidon-profiled-ir"></pre>
+        </article>
+        <article class="output-pane" data-output-pane="optimized" hidden>
+          <pre id="poseidon-optimized-ir"></pre>
+        </article>
+        <article class="output-pane diff-pane" data-output-pane="diff" hidden>
+          <div class="diff-columns">
+            <section>
+              <h3>Baseline</h3>
+              <pre id="poseidon-diff-left"></pre>
+            </section>
+            <section>
+              <h3>Poseidon optimized</h3>
+              <pre id="poseidon-diff-right"></pre>
+            </section>
+          </div>
+          <p id="poseidon-diff-summary" class="diff-summary"></p>
+        </article>
+        <article class="output-pane" data-output-pane="logs" hidden>
+          <pre id="poseidon-logs"></pre>
+        </article>
+      </div>
+
+      <div class="artifact-strip">
+        <div>
+          <span>fpprofile</span>
+          <strong id="poseidon-fpprofile-path">/tmp/job/fpprofile</strong>
+        </div>
+        <div>
+          <span>Budget file</span>
+          <strong id="poseidon-budget-path">/tmp/job/budget.json</strong>
+        </div>
+        <div>
+          <span>Job directory</span>
+          <strong id="poseidon-job-dir">/tmp/job</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel pipeline-panel" aria-labelledby="pipeline-title">
+    <div class="panel-head">
+      <div>
+        <p class="panel-kicker">Pipeline</p>
+        <h2 id="pipeline-title">Source → Profiling Compile → Profile Run → Optimization Compile → Optimized LLVM IR</h2>
+      </div>
+      <p class="pipeline-note">One disposable job per submission, no shared long-lived worker.</p>
+    </div>
+
+    <ol class="timeline">
+      <li data-stage="source" data-state="complete">
+        <span class="step-index">01</span>
+        <strong>Source</strong>
+        <p>Write C++ kernel into input.cc.</p>
+      </li>
+      <li data-stage="profiling-compile" data-state="pending">
+        <span class="step-index">02</span>
+        <strong>Profiling Compile</strong>
+        <p>Build instrumented LLVM IR and a profiling binary.</p>
+      </li>
+      <li data-stage="profile-run" data-state="pending">
+        <span class="step-index">03</span>
+        <strong>Profile Run</strong>
+        <p>Run the executable to produce the fpprofile directory.</p>
+      </li>
+      <li data-stage="optimization-compile" data-state="pending">
+        <span class="step-index">04</span>
+        <strong>Optimization Compile</strong>
+        <p>Replay the profile with Poseidon passes and cost model input.</p>
+      </li>
+      <li data-stage="optimized-ir" data-state="pending">
+        <span class="step-index">05</span>
+        <strong>Optimized LLVM IR</strong>
+        <p>Return optimized IR, diff, logs, and artifact paths.</p>
+      </li>
+    </ol>
+  </section>
+</section>
+
+<script
+  type="module"
+  define:vars={{ samples, initialSource: initialSample.source, initialSampleId: initialSample.id }}
+>
+  import * as monaco from 'monaco-editor';
+
+  const workerFactory = (_moduleId, label) => {
+    if (label === 'json') {
+      return new Worker(new URL('monaco-editor/esm/vs/language/json/json.worker?worker', import.meta.url), {
+        type: 'module',
+      });
+    }
+
+    if (label === 'css' || label === 'scss' || label === 'less') {
+      return new Worker(new URL('monaco-editor/esm/vs/language/css/css.worker?worker', import.meta.url), {
+        type: 'module',
+      });
+    }
+
+    if (label === 'html' || label === 'handlebars' || label === 'razor') {
+      return new Worker(new URL('monaco-editor/esm/vs/language/html/html.worker?worker', import.meta.url), {
+        type: 'module',
+      });
+    }
+
+    if (label === 'typescript' || label === 'javascript') {
+      return new Worker(new URL('monaco-editor/esm/vs/language/typescript/ts.worker?worker', import.meta.url), {
+        type: 'module',
+      });
+    }
+
+    return new Worker(new URL('monaco-editor/esm/vs/editor/editor.worker?worker', import.meta.url), {
+      type: 'module',
+    });
+  };
+
+  self.MonacoEnvironment = { getWorker: workerFactory };
+
+  monaco.editor.defineTheme('poseidon-explorer', {
+    base: 'vs',
+    inherit: true,
+    rules: [
+      { token: '', foreground: '17222a' },
+      { token: 'comment', foreground: '72818e', fontStyle: 'italic' },
+      { token: 'keyword', foreground: '12364f', fontStyle: 'bold' },
+      { token: 'number', foreground: '8b4b0e' },
+      { token: 'string', foreground: '236b61' },
+      { token: 'type', foreground: '1f5a80' },
+    ],
+    colors: {
+      'editor.background': '#fcfeff',
+      'editor.foreground': '#17222a',
+      'editor.lineHighlightBackground': '#edf5f9',
+      'editorLineNumber.foreground': '#90a1ae',
+      'editorCursor.foreground': '#12364f',
+      'editor.selectionBackground': '#cfe3f0',
+      'editor.inactiveSelectionBackground': '#e6eff5',
+      'editorIndentGuide.background': '#dfe8ee',
+      'editorIndentGuide.activeBackground': '#a4b7c6',
+    },
+  });
+
+  const samplesById = new Map(samples.map((sample) => [sample.id, sample]));
+  const sampleSelect = document.getElementById('poseidon-sample');
+  const sampleDescription = document.getElementById('poseidon-sample-description');
+  const editorHost = document.getElementById('poseidon-editor');
+  const runButton = document.getElementById('poseidon-run');
+  const statusNode = document.getElementById('poseidon-status');
+  const jobIdNode = document.getElementById('poseidon-job-id');
+  const workerModeNode = document.getElementById('poseidon-worker-mode');
+  const baselineNode = document.getElementById('poseidon-baseline-ir');
+  const profiledNode = document.getElementById('poseidon-profiled-ir');
+  const optimizedNode = document.getElementById('poseidon-optimized-ir');
+  const diffLeftNode = document.getElementById('poseidon-diff-left');
+  const diffRightNode = document.getElementById('poseidon-diff-right');
+  const diffSummaryNode = document.getElementById('poseidon-diff-summary');
+  const logsNode = document.getElementById('poseidon-logs');
+  const fpprofileNode = document.getElementById('poseidon-fpprofile-path');
+  const budgetNode = document.getElementById('poseidon-budget-path');
+  const jobDirNode = document.getElementById('poseidon-job-dir');
+  const optLevelNode = document.getElementById('poseidon-opt-level');
+  const fastMathNode = document.getElementById('poseidon-fast-math');
+  const marchNode = document.getElementById('poseidon-march-native');
+  const herbieNode = document.getElementById('poseidon-enable-herbie');
+  const precisionNode = document.getElementById('poseidon-enable-pt');
+  const pruneNode = document.getElementById('poseidon-early-prune');
+  const budgetInput = document.getElementById('poseidon-budget');
+  const samplesInput = document.getElementById('poseidon-num-samples');
+  const timeoutInput = document.getElementById('poseidon-timeout');
+  const stdinInput = document.getElementById('poseidon-stdin');
+  const extraFlagsInput = document.getElementById('poseidon-extra-flags');
+  const tabButtons = Array.from(document.querySelectorAll('.tab-button'));
+  const paneNodes = Array.from(document.querySelectorAll('[data-output-pane]'));
+  const stageNodes = Array.from(document.querySelectorAll('[data-stage]'));
+
+  const sampleTemplates = {
+    fpbench: {
+      baseline: [
+        '; ModuleID = "fpbench.ll"',
+        'define dso_local double @kernel(double %x, double %y) {',
+        'entry:',
+        '  %x2 = fmul double %x, %x',
+        '  %y2 = fmul double %y, %y',
+        '  %sum = fadd double %x2, %y2',
+        '  %root = call double @llvm.sqrt.f64(double %sum)',
+        '  %res = fsub double %root, %x',
+        '  ret double %res',
+        '}',
+      ],
+      profiled: [
+        '; Instrumented for Poseidon FP profiling',
+        'define dso_local double @kernel(double %x, double %y) {',
+        'entry:',
+        '  call void @__fpopt_profile_begin(i64 1)',
+        '  %x2 = fmul fast double %x, %x',
+        '  %y2 = fmul fast double %y, %y',
+        '  %sum = fadd fast double %x2, %y2',
+        '  %root = call fast double @llvm.sqrt.f64(double %sum)',
+        '  call void @__fpopt_profile_end(i64 1)',
+        '  %res = fsub fast double %root, %x',
+        '  ret double %res',
+        '}',
+      ],
+      optimized: [
+        '; Poseidon optimization with profile data and cost model guidance',
+        'define dso_local double @kernel(double %x, double %y) #0 {',
+        'entry:',
+        '  %x2 = fmul fast double %x, %x',
+        '  %y2 = fmul fast double %y, %y',
+        '  %sum = call fast double @llvm.fmuladd.f64(double %x, double %x, double %y2)',
+        '  %root = call fast double @llvm.sqrt.f64(double %sum)',
+        '  %res = fsub fast double %root, %x',
+        '  ret double %res',
+        '}',
+      ],
+      summary: 'Herbie and precision tuning favored fused arithmetic and one fewer temporary.',
+    },
+    quaternion: {
+      baseline: [
+        '; ModuleID = "quaternion.ll"',
+        'define dso_local double @quat_step(double %a, double %b, double %c, double %d) {',
+        'entry:',
+        '  %ab = fmul double %a, %b',
+        '  %cd = fmul double %c, %d',
+        '  %sum = fadd double %ab, %cd',
+        '  %norm = call double @llvm.sqrt.f64(double %sum)',
+        '  ret double %norm',
+        '}',
+      ],
+      profiled: [
+        '; Instrumented quaternion kernel',
+        'define dso_local double @quat_step(double %a, double %b, double %c, double %d) {',
+        'entry:',
+        '  call void @__fpopt_profile_begin(i64 7)',
+        '  %ab = fmul fast double %a, %b',
+        '  %cd = fmul fast double %c, %d',
+        '  %sum = fadd fast double %ab, %cd',
+        '  %norm = call fast double @llvm.sqrt.f64(double %sum)',
+        '  call void @__fpopt_profile_end(i64 7)',
+        '  ret double %norm',
+        '}',
+      ],
+      optimized: [
+        '; Poseidon optimization selected a lower-cost evaluation order',
+        'define dso_local double @quat_step(double %a, double %b, double %c, double %d) #0 {',
+        'entry:',
+        '  %ab = fmul fast double %a, %b',
+        '  %cd = fmul fast double %c, %d',
+        '  %sum = fadd fast double %cd, %ab',
+        '  %norm = call fast double @llvm.sqrt.f64(double %sum)',
+        '  ret double %norm',
+        '}',
+      ],
+      summary: 'The optimized IR keeps the same math but reorders the reduction to match the learned cost model.',
+    },
+    eigensolver: {
+      baseline: [
+        '; ModuleID = "eigensolver.ll"',
+        'define dso_local double @trace3x3(double %a, double %b, double %c) {',
+        'entry:',
+        '  %s0 = fadd double %a, %b',
+        '  %s1 = fadd double %s0, %c',
+        '  ret double %s1',
+        '}',
+      ],
+      profiled: [
+        '; Instrumented 3x3 eigensolver micro-kernel',
+        'define dso_local double @trace3x3(double %a, double %b, double %c) {',
+        'entry:',
+        '  call void @__fpopt_profile_begin(i64 11)',
+        '  %s0 = fadd fast double %a, %b',
+        '  %s1 = fadd fast double %s0, %c',
+        '  call void @__fpopt_profile_end(i64 11)',
+        '  ret double %s1',
+        '}',
+      ],
+      optimized: [
+        '; Poseidon optimization strengthened reassociation',
+        'define dso_local double @trace3x3(double %a, double %b, double %c) #0 {',
+        'entry:',
+        '  %s0 = fadd fast double %b, %c',
+        '  %s1 = fadd fast double %a, %s0',
+        '  ret double %s1',
+        '}',
+      ],
+      summary: 'Poseidon reassociated the sum to expose a cheaper reduction path under the budget.',
+    },
+  };
+
+  const formatFlags = () => ({
+    optLevel: optLevelNode.value,
+    fastMath: fastMathNode.checked,
+    marchNative: marchNode.checked,
+    enableHerbie: herbieNode.checked,
+    enablePrecisionTuning: precisionNode.checked,
+    budget: Number(budgetInput.value || 0),
+    numSamples: Number(samplesInput.value || 0),
+    earlyPrune: pruneNode.checked,
+    extraFlags: extraFlagsInput.value,
+  });
+
+  const sampleNameFromId = (sampleId) => {
+    const sample = samplesById.get(sampleId);
+    return sample ? sample.label : 'Custom kernel';
+  };
+
+  const activeTemplate = (sampleId) => sampleTemplates[sampleId] ?? sampleTemplates.fpbench;
+
+  const buildCommandSet = (flags) => {
+    const baseFlags = [flags.optLevel];
+    if (flags.fastMath) baseFlags.push('-ffast-math');
+    if (flags.marchNative) baseFlags.push('-march=native');
+
+    const extraFlags = flags.extraFlags
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+
+    const profilingFlags = [...baseFlags, '-fplugin=$ENZYME_PATH', '-mllvm', '--fpprofile-generate'];
+    const optimizationFlags = [
+      ...baseFlags,
+      '-fplugin=$ENZYME_PATH',
+      '-mllvm', '--fpprofile-use=./fpprofile',
+      '-mllvm', '--fpopt-cost-model-path=$HOME/Poseidon/cost-model/cm.csv',
+    ];
+
+    if (flags.enableHerbie) {
+      optimizationFlags.push('-mllvm', '--fpopt-enable-herbie');
+    }
+
+    if (flags.enablePrecisionTuning) {
+      optimizationFlags.push('-mllvm', '--fpopt-enable-pt');
+    }
+
+    if (flags.budget > 0) {
+      optimizationFlags.push('-mllvm', `--fpopt-comp-cost-budget=${flags.budget}`);
+    }
+
+    if (flags.numSamples > 0) {
+      optimizationFlags.push('-mllvm', `--fpopt-num-samples=${flags.numSamples}`);
+    }
+
+    if (flags.earlyPrune) {
+      optimizationFlags.push('-mllvm', '--fpopt-early-prune');
+    }
+
+    optimizationFlags.push(...extraFlags);
+
+    return {
+      baseline: `clang++ ${baseFlags.join(' ')} -S -emit-llvm input.cc -o baseline.ll`,
+      profiling: `clang++ ${profilingFlags.join(' ')} -S -emit-llvm input.cc -o profiled.ll`,
+      profileBinary: `clang++ ${profilingFlags.join(' ')} input.cc -o profiled.out`,
+      run: './profiled.out < stdin.txt > run.log',
+      optimization: `clang++ ${optimizationFlags.join(' ')} -S -emit-llvm input.cc -o optimized.ll`,
+      docker: [
+        'docker run --rm --network none --cpus=2 --memory=4g --pids-limit=256',
+        '-v /tmp/job:/work -w /work sbrantq/poseidon:latest',
+        'bash -lc "clang++ ... && ./profiled.out && clang++ ..."',
+      ].join(' '),
+    };
+  };
+
+  const buildMockResponse = (source, flags, stdin, timeoutSeconds, sampleId, jobId = 'local-mock') => {
+    const template = activeTemplate(sampleId);
+    const commands = buildCommandSet(flags);
+    const jobDir = `/tmp/poseidon-${jobId}`;
+    const fpprofile = `${jobDir}/fpprofile`;
+    const budgetPath = `${jobDir}/budget.json`;
+
+    return {
+      status: 'success',
+      mode: 'mock',
+      sampleId,
+      sampleName: sampleNameFromId(sampleId),
+      jobId,
+      jobDir,
+      baselineIR: template.baseline.join('\n'),
+      profiledIR: template.profiled.join('\n'),
+      optimizedIR: template.optimized.join('\n'),
+      diff: `${template.baseline.join('\n')}\n---\n${template.optimized.join('\n')}`,
+      diffLeft: template.baseline.join('\n'),
+      diffRight: template.optimized.join('\n'),
+      diffSummary: template.summary,
+      logs: [
+        `[job ${jobId}] Mock Poseidon worker returned representative LLVM IR.`,
+        `[job ${jobId}] Source lines: ${source.split('\n').length}; stdin bytes: ${stdin.length}; timeout: ${timeoutSeconds}s.`,
+        `[job ${jobId}] Working directory: ${jobDir}`,
+        `[job ${jobId}] Baseline command: ${commands.baseline}`,
+        `[job ${jobId}] Profiling command: ${commands.profiling}`,
+        `[job ${jobId}] Profiling binary command: ${commands.profileBinary}`,
+        `[job ${jobId}] Profile run command: ${commands.run}`,
+        `[job ${jobId}] Optimization command: ${commands.optimization}`,
+        `[job ${jobId}] Docker plan: ${commands.docker}`,
+        `[job ${jobId}] Artifacts: baseline.ll, profiled.ll, optimized.ll, run.log, fpprofile`,
+        `[job ${jobId}] Cache note: Poseidon image and cost-model path are expected to be preinstalled in the worker.`,
+      ].join('\n'),
+      artifacts: {
+        fpprofile,
+        budgets: budgetPath,
+      },
+      commands,
+    };
+  };
+
+  const setTimelineState = (state) => {
+    const stateOrder = {
+      idle: { source: 'complete', 'profiling-compile': 'pending', 'profile-run': 'pending', 'optimization-compile': 'pending', 'optimized-ir': 'pending' },
+      running: { source: 'complete', 'profiling-compile': 'running', 'profile-run': 'pending', 'optimization-compile': 'pending', 'optimized-ir': 'pending' },
+      complete: { source: 'complete', 'profiling-compile': 'complete', 'profile-run': 'complete', 'optimization-compile': 'complete', 'optimized-ir': 'complete' },
+    };
+
+    const map = stateOrder[state] ?? stateOrder.idle;
+
+    stageNodes.forEach((stageNode) => {
+      const stage = stageNode.getAttribute('data-stage');
+      stageNode.setAttribute('data-state', map[stage] ?? 'pending');
+    });
+  };
+
+  const setActiveTab = (tabName) => {
+    tabButtons.forEach((button) => {
+      const isActive = button.dataset.tab === tabName;
+      button.classList.toggle('is-active', isActive);
+      button.setAttribute('aria-selected', String(isActive));
+    });
+
+    paneNodes.forEach((pane) => {
+      const isActive = pane.getAttribute('data-output-pane') === tabName;
+      pane.classList.toggle('is-active', isActive);
+      pane.toggleAttribute('hidden', !isActive);
+    });
+  };
+
+  const renderResponse = (response) => {
+    baselineNode.textContent = response.baselineIR;
+    profiledNode.textContent = response.profiledIR;
+    optimizedNode.textContent = response.optimizedIR;
+    diffLeftNode.textContent = response.diffLeft || response.baselineIR;
+    diffRightNode.textContent = response.diffRight || response.optimizedIR;
+    diffSummaryNode.textContent = response.diffSummary || '';
+    logsNode.textContent = response.logs;
+    jobIdNode.textContent = `job: ${response.jobId}`;
+    statusNode.textContent = `${response.status} · ${response.mode}`;
+    workerModeNode.textContent = response.mode === 'mock' ? 'mock fallback' : 'docker-backed';
+    fpprofileNode.textContent = response.artifacts.fpprofile;
+    budgetNode.textContent = response.artifacts.budgets;
+    jobDirNode.textContent = response.jobDir;
+    setTimelineState('complete');
+  };
+
+  const editor = monaco.editor.create(editorHost, {
+    value: initialSource,
+    language: 'cpp',
+    theme: 'poseidon-explorer',
+    automaticLayout: true,
+    fontSize: 14,
+    fontLigatures: true,
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    smoothScrolling: true,
+    wordWrap: 'on',
+    tabSize: 2,
+    renderWhitespace: 'selection',
+  });
+
+  const currentSample = samplesById.get(initialSampleId);
+  if (currentSample) {
+    sampleSelect.value = currentSample.id;
+    sampleDescription.textContent = currentSample.description;
+  }
+
+  renderResponse(buildMockResponse(initialSource, formatFlags(), stdinInput.value, Number(timeoutInput.value), initialSampleId));
+  setTimelineState('idle');
+
+  sampleSelect.addEventListener('change', () => {
+    const selected = samplesById.get(sampleSelect.value);
+    if (!selected) {
+      sampleDescription.textContent = 'Custom kernel';
+      return;
+    }
+
+    sampleDescription.textContent = selected.description;
+    if (selected.id !== 'custom') {
+      editor.setValue(selected.source);
+    }
+
+    renderResponse(buildMockResponse(editor.getValue(), formatFlags(), stdinInput.value, Number(timeoutInput.value), selected.id));
+  });
+
+  tabButtons.forEach((button) => {
+    button.addEventListener('click', () => setActiveTab(button.dataset.tab));
+  });
+
+  const rerenderPreview = () => {
+    const activeSampleId = sampleSelect.value || initialSampleId;
+    renderResponse(buildMockResponse(editor.getValue(), formatFlags(), stdinInput.value, Number(timeoutInput.value), activeSampleId));
+  };
+
+  [optLevelNode, fastMathNode, marchNode, herbieNode, precisionNode, pruneNode, budgetInput, samplesInput, timeoutInput, stdinInput, extraFlagsInput].forEach((control) => {
+    control.addEventListener('input', rerenderPreview);
+    control.addEventListener('change', rerenderPreview);
+  });
+
+  runButton.addEventListener('click', async () => {
+    const activeSampleId = sampleSelect.value || initialSampleId;
+    const flags = formatFlags();
+    const payload = {
+      language: 'cpp',
+      source: editor.getValue(),
+      flags,
+      stdin: stdinInput.value,
+      timeoutSeconds: Number(timeoutInput.value || 20),
+      sampleId: activeSampleId,
+    };
+
+    runButton.disabled = true;
+    runButton.textContent = 'Running...';
+    statusNode.textContent = 'running';
+    setTimelineState('running');
+
+    try {
+      const response = await fetch('/api/poseidon/compile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      renderResponse(data);
+    } catch (error) {
+      const fallback = buildMockResponse(
+        payload.source,
+        payload.flags,
+        payload.stdin,
+        payload.timeoutSeconds,
+        payload.sampleId,
+      );
+      fallback.logs += `\n[job ${fallback.jobId}] Fallback triggered because the backend endpoint was unavailable: ${error.message}.`;
+      renderResponse(fallback);
+    } finally {
+      runButton.disabled = false;
+      runButton.textContent = 'Run pipeline';
+    }
+  });
+
+  window.addEventListener('resize', () => editor.layout());
+</script>

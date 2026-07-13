@@ -184,6 +184,12 @@ h2 {
   max-width: 52rem;
 }
 
+.explorer-teaser {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(243, 247, 250, 0.96));
+  border-radius: 1rem;
+  padding-inline: 1rem;
+}
+
 .result-grid {
   display: grid;
   gap: 0.75rem;

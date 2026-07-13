@@ -1,0 +1,87 @@
+---
+import PoseidonExplorer from '../components/PoseidonExplorer.astro';
+import '../styles/poseidon-explorer.css';
+import 'monaco-editor/min/vs/editor/editor.main.css';
+
+const samples = [
+  {
+    id: 'fpbench',
+    label: 'FPBench example',
+    language: 'C++',
+    description: 'Representative kernel based on the floating-point benchmark used to validate Herbie and precision tuning.',
+    source: `#include <cmath>
+
+double f(double x, double y) {
+  return std::sqrt(x * x + y * y) - x;
+}
+`,
+  },
+  {
+    id: 'quaternion',
+    label: 'Quaternion differentiator',
+    language: 'C++',
+    description: 'A small differentiator-like kernel that stresses reductions and reordering opportunities.',
+    source: `#include <cmath>
+
+double quat_step(double a, double b, double c, double d) {
+  return std::sqrt(a * b + c * d);
+}
+`,
+  },
+  {
+    id: 'eigensolver',
+    label: '3x3 eigensolver mini-kernel',
+    language: 'C++',
+    description: 'A compact reduction kernel representative of the 3x3 eigensolver artifact target.',
+    source: `double trace3x3(double a, double b, double c) {
+  return (a + b) + c;
+}
+`,
+  },
+  {
+    id: 'custom',
+    label: 'Custom kernel',
+    language: 'C++',
+    description: 'Edit the current source directly for a custom kernel and keep C++ as the only supported language.',
+    source: `#include <cmath>
+
+double custom_kernel(double x) {
+  return std::sqrt(x * x + 1.0) - x;
+}
+`,
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Poseidon Explorer is a C++-only LLVM IR workspace that visualizes Poseidon's two-phase floating-point optimization pipeline."
+    />
+    <title>Poseidon Explorer | PRONTOLab</title>
+    <link rel="icon" href="/favicon.svg" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">Poseidon</a>
+      <nav aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/poseidon-explorer/" aria-current="page">Poseidon Explorer</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/tutorial/">Tutorial</a>
+        <a href="/install/">Install</a>
+        <a href="/papers-talks/">Papers & Talks</a>
+        <a href="/raptor/">RAPTOR</a>
+        <a href="https://github.com/PRONTOLab/Poseidon">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <PoseidonExplorer samples={samples} />
+    </main>
+  </body>
+</html>
